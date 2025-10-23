@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+ @license
+ Copyright 2019 Google LLC. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+-->
+<html>
+  <head>
+    <title>Hemme nokat</title>
+    <script>
+      /**
+       * @license
+       * Copyright 2019 Google LLC. All Rights Reserved.
+       * SPDX-License-Identifier: Apache-2.0
+       */
+       function initMap() {
+  const bounds = new google.maps.LatLngBounds();
+  const markersArray = [];
+  const map = new google.maps.Map(document.getElementById("map"), {
+    center: { lat: 41.001460, lng: 28.949820 },
+    zoom: 10,
+  });
+  // initialize services
+  const geocoder = new google.maps.Geocoder();
+  const service = new google.maps.DistanceMatrixService();
+  // build request
+  const origin1 = "41.001460, 28.949820";
+  const origin2 = "41.036981, 28.985563";
+  const origin3 = "41.025657, 28.974323";
+  const origin4 = "41.047569, 29.027914";
+  const origin5 = "40.991847, 29.028066";
+  const origin6 = "41.025730, 29.015202";
+  const destinationA = "41.039152, 28.998475";
+  const destinationB = "41.019469, 28.949375";
+  const destinationC = "41.016368, 28.970588";
+  const destinationD = "41.078389, 29.042000";
+  const destinationE = "41.005409, 28.976813";
+  const destinationF = "41.261297, 28.742651";
+  const request = {
+    origins: [origin1, origin2,origin3,origin4,origin5,origin6],
+    destinations: [destinationA, destinationB,destinationC,destinationD,destinationE,destinationF],
+    travelMode: google.maps.TravelMode.DRIVING,
+    unitSystem: google.maps.UnitSystem.METRIC,
+    avoidHighways: false,
+    avoidTolls: false,
+  };
+
+        // put request on page
+        document.getElementById("request").innerText = JSON.stringify(
+          request,
+          null,
+          2
+        );
+        // get distance matrix response
+        service.getDistanceMatrix(request).then((response) => {
+          // put response
+          document.getElementById("response").innerText = JSON.stringify(
+            response,
+            null,
+            2
+          );
+
+          // show on map
+          const originList = response.originAddresses;
+          const destinationList = response.destinationAddresses;
+
+          deleteMarkers(markersArray);
+
+          const showGeocodedAddressOnMap = (asDestination) => {
+            const handler = ({ results }) => {
+              map.fitBounds(bounds.extend(results[0].geometry.location));
+              markersArray.push(
+                new google.maps.Marker({
+                  map,
+                  position: results[0].geometry.location,
+                  label: asDestination ? "1" : "2",
+                })
+              );
+            };
+            return handler;
+          };
+
+          for (let i = 0; i < originList.length; i++) {
+            const results = response.rows[i].elements;
+
+            geocoder
+              .geocode({ address: originList[i] })
+              .then(showGeocodedAddressOnMap(false));
+
+            for (let j = 0; j < results.length; j++) {
+              geocoder
+                .geocode({ address: destinationList[j] })
+                .then(showGeocodedAddressOnMap(true));
+            }
+          }
+        });
+      }
+
+      function deleteMarkers(markersArray) {
+        for (let i = 0; i < markersArray.length; i++) {
+          markersArray[i].setMap(null);
+        }
+
+        markersArray = [];
+      }
+
+      window.initMap = initMap;
+    </script>
+    <style>
+      /**
+       * @license
+       * Copyright 2019 Google LLC. All Rights Reserved.
+       * SPDX-License-Identifier: Apache-2.0
+       */
+      /* Optional: Makes the sample page fill the window. */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      #container {
+        height: 100%;
+        display: flex;
+      }
+
+      #sidebar {
+        flex-basis: 15rem;
+        flex-grow: 1;
+        padding: 1rem;
+        max-width: 30rem;
+        height: 100%;
+        box-sizing: border-box;
+        overflow: auto;
+      }
+
+      #map {
+        flex-basis: 0;
+        flex-grow: 4;
+        height: 100%;
+      }
+
+      #sidebar {
+        flex-direction: column;
+      }
+      a {
+  background:black;
+  color:#ffffff;
+  font-size:15px;
+  padding:8px 12px;
+  border-radius:3px;
+  -moz-border-radius:3px;
+  -webkit-border-radius:3px;
+  text-decoration:none;
+  
+  display: inline-block; /* Added */
+}
+    </style>
+  </head>
+  <body>
+    <a href="C:\Users\PC-3\Desktop\Hakaton TOHI\index.html">Ahli nokatlar</a>
+    <a href="C:\Users\PC-3\Desktop\Hakaton TOHI\koordinatalar.html">Koordinatalar</a>
+    <a href="C:\Users\PC-3\Desktop\Hakaton TOHI\yolugry.html">Yol ugry</a>
+    <a href="C:\Users\PC-3\Desktop\Hakaton TOHI\birlesdir.html">Nokatlary birlesdirmek</a>
+    <div id="container">
+      <div id="map"></div>
+      <div id="sidebar">
+        <h3 style="flex-grow: 0">Koordinatalar</h3>
+        <pre style="flex-grow: 1" id="request"></pre>
+        <h3 style="flex-grow: 0">Maglumatlar</h3>
+        <pre style="flex-grow: 1" id="response"></pre>
+      </div>
+    </div>
+    <script
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg&callback=initMap&v=weekly"
+      defer
+    ></script>
+  </body>
+</html>

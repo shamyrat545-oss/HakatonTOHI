@@ -1,0 +1,236 @@
+
+<script>
+    /**
+ * @license
+ * Copyright 2019 Google LLC. All Rights Reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+function initMap() {
+  const markerArray = [];
+  // Instantiate a directions service.
+  const directionsService = new google.maps.DirectionsService();
+  // Create a map and center it on Manhattan.
+  const map = new google.maps.Map(document.getElementById("map"), {
+    zoom: 13,
+    center: { lat: 40.771, lng: -73.974 },
+  });
+  // Create a renderer for directions and bind it to the map.
+  const directionsRenderer = new google.maps.DirectionsRenderer({ map: map });
+  // Instantiate an info window to hold step text.
+  const stepDisplay = new google.maps.InfoWindow();
+
+  // Display the route between the initial start and end selections.
+  calculateAndDisplayRoute(
+    directionsRenderer,
+    directionsService,
+    markerArray,
+    stepDisplay,
+    map,
+  );
+
+  // Listen to change events from the start and end lists.
+  const onChangeHandler = function () {
+    calculateAndDisplayRoute(
+      directionsRenderer,
+      directionsService,
+      markerArray,
+      stepDisplay,
+      map,
+    );
+  };
+
+  document.getElementById("start").addEventListener("change", onChangeHandler);
+  document.getElementById("end").addEventListener("change", onChangeHandler);
+}
+
+function calculateAndDisplayRoute(
+  directionsRenderer,
+  directionsService,
+  markerArray,
+  stepDisplay,
+  map,
+) {
+  // First, remove any existing markers from the map.
+  for (let i = 0; i < markerArray.length; i++) {
+    markerArray[i].setMap(null);
+  }
+
+  // Retrieve the start and end locations and create a DirectionsRequest using
+  // WALKING directions.
+  directionsService
+    .route({
+      origin: document.getElementById("start").value,
+      destination: document.getElementById("end").value,
+      travelMode: google.maps.TravelMode.WALKING,
+    })
+    .then((result) => {
+      // Route the directions and pass the response to a function to create
+      // markers for each step.
+      document.getElementById("warnings-panel").innerHTML =
+        "<b>" + result.routes[0].warnings + "</b>";
+      directionsRenderer.setDirections(result);
+      showSteps(result, markerArray, stepDisplay, map);
+    })
+    .catch((e) => {
+      window.alert("Directions request failed due to " + e);
+    });
+}
+
+function showSteps(directionResult, markerArray, stepDisplay, map) {
+  // For each step, place a marker, and add the text to the marker's infowindow.
+  // Also attach the marker to an array so we can keep track of it and remove it
+  // when calculating new routes.
+  const myRoute = directionResult.routes[0].legs[0];
+
+  for (let i = 0; i < myRoute.steps.length; i++) {
+    const marker = (markerArray[i] =
+      markerArray[i] || new google.maps.Marker());
+
+    marker.setMap(map);
+    marker.setPosition(myRoute.steps[i].start_location);
+    attachInstructionText(
+      stepDisplay,
+      marker,
+      myRoute.steps[i].instructions,
+      map,
+    );
+  }
+}
+
+function attachInstructionText(stepDisplay, marker, text, map) {
+  google.maps.event.addListener(marker, "click", () => {
+    // Open an info window when the marker is clicked on, containing the text
+    // of the step.
+    stepDisplay.setContent(text);
+    stepDisplay.open(map, marker);
+  });
+}
+
+window.initMap = initMap;
+
+</script>
+<style>
+    /**
+ * @license
+ * Copyright 2019 Google LLC. All Rights Reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* 
+ * Always set the map height explicitly to define the size of the div element
+ * that contains the map. 
+ */
+#map {
+  height: 100%;
+}
+
+/* 
+ * Optional: Makes the sample page fill the window. 
+ */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+#floating-panel {
+  position: absolute;
+  top: 10px;
+  left: 25%;
+  z-index: 5;
+  background-color: #fff;
+  padding: 5px;
+  border: 1px solid #999;
+  text-align: center;
+  font-family: "Roboto", "sans-serif";
+  line-height: 30px;
+  padding-left: 10px;
+}
+
+#warnings-panel {
+  width: 100%;
+  height: 10%;
+  text-align: center;
+}
+a {
+  background:black;
+  color:#ffffff;
+  font-size:15px;
+  padding:8px 12px;
+  border-radius:3px;
+  -moz-border-radius:3px;
+  -webkit-border-radius:3px;
+  text-decoration:none;
+  
+  display: inline-block; /* Added */
+}
+
+
+</style>
+
+<!doctype html>
+<!--
+ @license
+ Copyright 2019 Google LLC. All Rights Reserved.
+ SPDX-License-Identifier: Apache-2.0
+-->
+<html>
+  <head>
+    <title>Birlesdir</title>
+
+    <!-- jsFiddle will insert css and js -->
+  </head>
+  <body>
+    <a href="C:\Users\PC-3\Desktop\Hakaton TOHI\index.html">Ahli nokatlar</a>
+    <a href="C:\Users\PC-3\Desktop\Hakaton TOHI\koordinatalar.html">Koordinatalar</a>
+    <a href="C:\Users\PC-3\Desktop\Hakaton TOHI\yolugry.html">Yol ugry</a>
+    <a href="C:\Users\PC-3\Desktop\Hakaton TOHI\birlesdir.html">Nokatlary birlesdirmek</a>
+    <div id="floating-panel">
+      <b>Baslangyc: </b>
+      <select id="start">
+        <option value="2W2X+HWP Фатих, Стамбул, Турция">Фатих, Стамбул, Турция(A.Start)</option>
+            <option value="2XPP+Q6W Бейоглу, Стамбул, Турция">Бейоглу, Стамбул, Турция(1)</option>
+            <option value="2XGF+7P8 Бейоглу, Стамбул, Турция">Бейоглу, Стамбул, Турция(2)</option>
+            <option value="22XH+25F Бешикташ, Стамбул, Турция">Бешикташ, Стамбул, Турция(3)</option>
+            <option value="X2RH+P6P Кадыкёй, Стамбул, Турция">Кадыкёй, Стамбул, Турция(4)</option>
+            <option value="22G8+73W Ускюдар, Стамбул, Турция">Ускюдар, Стамбул, Турция(5)</option>
+            <option value="2XQX+M99 Бешикташ, Стамбул, Турция">Бешикташ, Стамбул, Турция(6)</option>
+            <option value="2W9X+QQJ Фатих, Стамбул, Турция">Фатих, Стамбул, Турция(7)</option>
+            <option value="2X8C+G6W Фатих, Стамбул, Турция">Фатих, Стамбул, Турция(8)</option>
+            <option value="32HR+9R2 Бешикташ, Стамбул, Турция">Бешикташ, Стамбул, Турция(9)</option>
+            <option value="2X4G+5P8 Фатих, Стамбул, Турция">Фатих, Стамбул, Турция(10)</option>
+            <option value="7P6V+G36 Арнавуткёй, Стамбул, Турция">Арнавуткёй, Стамбул, Турция(B.End)</option>
+      </select>
+      <b>Gutaryan yeri: </b>
+      <select id="end">
+        <option value="2W2X+HWP Фатих, Стамбул, Турция">Фатих, Стамбул, Турция(A.Start)</option>
+            <option value="2XPP+Q6W Бейоглу, Стамбул, Турция">Бейоглу, Стамбул, Турция(1)</option>
+            <option value="2XGF+7P8 Бейоглу, Стамбул, Турция">Бейоглу, Стамбул, Турция(2)</option>
+            <option value="22XH+25F Бешикташ, Стамбул, Турция">Бешикташ, Стамбул, Турция(3)</option>
+            <option value="X2RH+P6P Кадыкёй, Стамбул, Турция">Кадыкёй, Стамбул, Турция(4)</option>
+            <option value="22G8+73W Ускюдар, Стамбул, Турция">Ускюдар, Стамбул, Турция(5)</option>
+            <option value="2XQX+M99 Бешикташ, Стамбул, Турция">Бешикташ, Стамбул, Турция(6)</option>
+            <option value="2W9X+QQJ Фатих, Стамбул, Турция">Фатих, Стамбул, Турция(7)</option>
+            <option value="2X8C+G6W Фатих, Стамбул, Турция">Фатих, Стамбул, Турция(8)</option>
+            <option value="32HR+9R2 Бешикташ, Стамбул, Турция">Бешикташ, Стамбул, Турция(9)</option>
+            <option value="2X4G+5P8 Фатих, Стамбул, Турция">Фатих, Стамбул, Турция(10)</option>
+            <option value="7P6V+G36 Арнавуткёй, Стамбул, Турция">Арнавуткёй, Стамбул, Турция(B.End)</option>
+      </select>
+    </div>
+    <div id="map"></div>
+    &nbsp;
+    <div id="warnings-panel"></div>
+
+    <!-- 
+      The `defer` attribute causes the script to execute after the full HTML
+      document has been parsed. For non-blocking uses, avoiding race conditions,
+      and consistent behavior across browsers, consider loading using Promises. See
+      https://developers.google.com/maps/documentation/javascript/load-maps-js-api
+      for more information.
+      -->
+    <script
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg&callback=initMap&v=weekly"
+      defer
+    ></script>
+  </body>
+</html>
